@@ -136,6 +136,44 @@
     .updated { font-size: 0.72rem; color: var(--muted); text-align: right; margin-top: 12px; }
     .hidden { display: none !important; }
 
+    /* Pestañas: Confirmaciones | Fotos del evento */
+    .tabs { display: flex; gap: 6px; padding: 5px; margin-bottom: 16px; border-radius: 40px; background: #fff; border: 1px solid #E3E8EF; }
+    .tab {
+      flex: 1; padding: 10px 12px; border: none; border-radius: 30px; background: none; cursor: pointer;
+      font: inherit; font-size: 0.74rem; font-weight: 600; letter-spacing: 0.06em; color: var(--muted);
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .tab[aria-selected="true"] { background: var(--blue-700); color: var(--yellow-100); }
+    .tab-count {
+      min-width: 20px; padding: 1px 6px; border-radius: 20px; font-size: 0.66rem;
+      background: #E8C878; color: var(--blue-900);
+    }
+    .tab-count:empty { display: none; }
+
+    .fchip {
+      padding: 9px 14px; border-radius: 30px; border: 1.5px solid #D6DEE8; background: #fff; cursor: pointer;
+      font: inherit; font-size: 0.72rem; font-weight: 600; color: var(--muted);
+    }
+    .fchip[aria-pressed="true"] { background: var(--blue-700); border-color: var(--blue-700); color: var(--yellow-100); }
+
+    .fotos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .foto-card { background: #fff; border-radius: 14px; overflow: hidden; border: 1px solid #E3E8EF; display: flex; flex-direction: column; }
+    .foto-card.is-pend { border-color: rgba(201, 163, 82, 0.7); box-shadow: 0 0 0 2px rgba(232, 200, 120, 0.35); }
+    .foto-media { position: relative; aspect-ratio: 4 / 3; background: var(--blue-900); }
+    .foto-media img, .foto-media video { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .foto-estado { position: absolute; top: 8px; left: 8px; }
+    .badge-pend { background: var(--yellow-100); color: var(--gold-deep); }
+    .badge-pub { background: #E3F4EA; color: var(--green); }
+    .foto-info { padding: 10px 12px 4px; font-size: 0.8rem; }
+    .foto-quien { font-weight: 600; }
+    .foto-msj { color: var(--muted); font-style: italic; margin-top: 2px; word-break: break-word; }
+    .foto-meta { color: var(--muted); font-size: 0.72rem; margin-top: 4px; }
+    .foto-acciones { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; padding: 10px 12px 12px; margin-top: auto; }
+    .foto-acciones .btn { padding: 10px 10px; font-size: 0.64rem; letter-spacing: 0.08em; }
+    .btn-pub { color: #fff; background: linear-gradient(135deg, #1E9E57, #25D366); }
+    .btn-icon { width: 38px; padding: 0 !important; }
+    .stats-2 { grid-template-columns: repeat(2, 1fr); }
+
     /* Agregar a mano */
     .btn-add {
       color: var(--yellow-100);
@@ -193,7 +231,7 @@
   <div class="wrap">
     <div class="brand">
       <div class="brand-names">Deivis &amp; Maynelim</div>
-      <div class="brand-sub">Panel de confirmaciones · 21 · 12 · 2026</div>
+      <div class="brand-sub">Panel de los novios · 21 · 12 · 2026</div>
     </div>
 
     <!-- Acceso -->
@@ -214,6 +252,12 @@
 
     <!-- Panel -->
     <section class="hidden" id="panel">
+      <div class="tabs" role="tablist" aria-label="Secciones del panel">
+        <button type="button" class="tab" role="tab" data-vista="confirmaciones" aria-selected="true">Confirmaciones</button>
+        <button type="button" class="tab" role="tab" data-vista="fotos" aria-selected="false">Fotos del evento <span class="tab-count" id="fotos-pend"></span></button>
+      </div>
+
+      <div id="vista-confirmaciones">
       <div class="toolbar">
         <h1>Confirmaciones</h1>
         <div class="actions">
@@ -265,6 +309,31 @@
 
       <div class="list" id="lista" aria-live="polite"></div>
       <p class="updated" id="actualizado"></p>
+      </div>
+
+      <!-- Fotos y videos que suben los invitados -->
+      <div id="vista-fotos" class="hidden">
+        <div class="toolbar">
+          <h1>Fotos del evento</h1>
+          <div class="actions">
+            <button type="button" class="btn btn-ghost" id="fotos-refresh">Actualizar</button>
+            <button type="button" class="btn btn-ghost" id="logout-2">Salir</button>
+          </div>
+        </div>
+        <div class="stats stats-2">
+          <div class="stat"><div class="stat-num" id="nf-pend">0</div><div class="stat-label">Por aprobar</div></div>
+          <div class="stat stat-yes"><div class="stat-num" id="nf-pub">0</div><div class="stat-label">Publicadas</div></div>
+        </div>
+        <div class="filters">
+          <div class="chips" role="group" aria-label="Filtrar fotos">
+            <button type="button" class="fchip" data-ffiltro="pendiente" aria-pressed="true">Por aprobar</button>
+            <button type="button" class="fchip" data-ffiltro="aprobada" aria-pressed="false">Publicadas</button>
+            <button type="button" class="fchip" data-ffiltro="todas" aria-pressed="false">Todas</button>
+          </div>
+        </div>
+        <div class="fotos-grid" id="fotos-lista" aria-live="polite"></div>
+        <p class="updated" id="fotos-actualizado"></p>
+      </div>
     </section>
   </div>
 
@@ -308,6 +377,7 @@
       msg.textContent = '';
       try {
         items = await cargar(clave);
+        setTimeout(function() { cargarFotos(true); }, 0); // muestra cuántas fotos esperan aprobación
         setClave(clave);
         loginBox.classList.add('hidden');
         panel.classList.remove('hidden');
@@ -571,6 +641,174 @@
         pintar();
       });
     });
+
+    // =========================================================
+    // FOTOS DEL EVENTO — aprobar, quitar, descargar y borrar
+    // =========================================================
+    var API_FOTOS = '/api/admin/fotos';
+    var fotos = [];
+    var ffiltro = 'pendiente';
+
+    function mostrarVista(vista) {
+      document.querySelectorAll('.tab').forEach(function(t) { t.setAttribute('aria-selected', String(t.getAttribute('data-vista') === vista)); });
+      $('vista-confirmaciones').classList.toggle('hidden', vista !== 'confirmaciones');
+      $('vista-fotos').classList.toggle('hidden', vista !== 'fotos');
+      if (vista === 'fotos') cargarFotos(false);
+    }
+    document.querySelectorAll('.tab').forEach(function(t) {
+      t.addEventListener('click', function() { mostrarVista(t.getAttribute('data-vista')); });
+    });
+
+    function tamano(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+
+    async function cargarFotos(silencioso) {
+      var lista = $('fotos-lista');
+      var res;
+      try {
+        res = await fetch(API_FOTOS, { headers: { Authorization: 'Bearer ' + getClave() }, cache: 'no-store' });
+      } catch (e) {
+        if (!silencioso) lista.innerHTML = '<p class="empty">Sin conexión. Inténtalo de nuevo.</p>';
+        return;
+      }
+      if (res.status === 401) { if (!silencioso) $('logout').click(); return; }
+      if (res.status === 503) {
+        if (!silencioso) lista.innerHTML = '<p class="empty">La subida de fotos aún no está configurada en Cloudflare (falta el bucket FOTOS_R2).</p>';
+        return;
+      }
+      if (!res.ok) { if (!silencioso) lista.innerHTML = '<p class="empty">No se pudieron cargar las fotos (error ' + res.status + ').</p>'; return; }
+      fotos = (await res.json()).items || [];
+      pintarFotos();
+    }
+
+    function pintarFotos() {
+      var pend = fotos.filter(function(f) { return f.estado === 'pendiente'; }).length;
+      $('nf-pend').textContent = pend;
+      $('nf-pub').textContent = fotos.length - pend;
+      $('fotos-pend').textContent = pend ? String(pend) : '';
+
+      var lista = $('fotos-lista');
+      lista.textContent = '';
+      var visibles = fotos.filter(function(f) { return ffiltro === 'todas' || f.estado === ffiltro; });
+      if (!visibles.length) {
+        var vacio = document.createElement('p');
+        vacio.className = 'empty';
+        vacio.textContent = ffiltro === 'pendiente' ? 'No hay fotos esperando aprobación.' : 'No hay fotos aquí todavía.';
+        lista.appendChild(vacio);
+      }
+      visibles.forEach(function(f) {
+        var card = document.createElement('article');
+        card.className = 'foto-card' + (f.estado === 'pendiente' ? ' is-pend' : '');
+
+        var media = document.createElement('div');
+        media.className = 'foto-media';
+        var el;
+        if (f.tipo === 'video') {
+          el = document.createElement('video');
+          el.controls = true;
+          el.preload = 'none';
+          el.playsInline = true;
+          if (f.mini) el.poster = f.mini;
+          el.src = f.url;
+        } else {
+          el = document.createElement('img');
+          el.loading = 'lazy';
+          el.alt = 'Foto subida' + (f.nombre ? ' por ' + f.nombre : '');
+          el.src = f.mini || f.url;
+        }
+        media.appendChild(el);
+        var est = document.createElement('span');
+        est.className = 'badge foto-estado ' + (f.estado === 'pendiente' ? 'badge-pend' : 'badge-pub');
+        est.textContent = f.estado === 'pendiente' ? 'Por aprobar' : 'Publicada';
+        media.appendChild(est);
+
+        var info = document.createElement('div');
+        info.className = 'foto-info';
+        var quien = document.createElement('div');
+        quien.className = 'foto-quien';
+        quien.textContent = (f.tipo === 'video' ? '🎬 ' : '📷 ') + (f.nombre || 'Anónimo');
+        info.appendChild(quien);
+        if (f.mensaje) {
+          var m = document.createElement('div');
+          m.className = 'foto-msj';
+          m.textContent = '“' + f.mensaje + '”';
+          info.appendChild(m);
+        }
+        var meta = document.createElement('div');
+        meta.className = 'foto-meta';
+        meta.textContent = fechaLocal(f.fecha) + ' · ' + tamano(f.tamano);
+        info.appendChild(meta);
+
+        var acc = document.createElement('div');
+        acc.className = 'foto-acciones';
+        var cambiar = document.createElement('button');
+        cambiar.type = 'button';
+        cambiar.className = 'btn ' + (f.estado === 'pendiente' ? 'btn-pub' : 'btn-ghost');
+        cambiar.textContent = f.estado === 'pendiente' ? 'Publicar' : 'Quitar de la galería';
+        cambiar.addEventListener('click', function() { cambiarEstado(f, f.estado === 'pendiente' ? 'aprobada' : 'pendiente', cambiar); });
+        var bajar = document.createElement('a');
+        bajar.className = 'btn btn-ghost btn-icon';
+        bajar.href = f.url + '&descargar=1';
+        bajar.title = 'Descargar';
+        bajar.setAttribute('aria-label', 'Descargar');
+        bajar.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>';
+        var borrarBtn = document.createElement('button');
+        borrarBtn.type = 'button';
+        borrarBtn.className = 'del-btn';
+        borrarBtn.title = 'Borrar';
+        borrarBtn.setAttribute('aria-label', 'Borrar');
+        borrarBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg>';
+        borrarBtn.addEventListener('click', function() { borrarFoto(f, borrarBtn); });
+        acc.append(cambiar, bajar, borrarBtn);
+
+        card.append(media, info, acc);
+        lista.appendChild(card);
+      });
+      $('fotos-actualizado').textContent = 'Actualizado: ' + new Date().toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    async function cambiarEstado(f, estado, btn) {
+      btn.disabled = true;
+      try {
+        var res = await fetch(API_FOTOS, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + getClave(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: f.id, estado: estado })
+        });
+        if (res.status === 401) { $('logout').click(); return; }
+        if (!res.ok) throw new Error();
+        f.estado = estado;
+        pintarFotos();
+      } catch (e) {
+        btn.disabled = false;
+        alert('No se pudo guardar el cambio. Revisa tu conexión e inténtalo de nuevo.');
+      }
+    }
+
+    async function borrarFoto(f, btn) {
+      var que = f.tipo === 'video' ? 'este video' : 'esta foto';
+      if (!confirm('¿Borrar ' + que + (f.nombre ? ' de ' + f.nombre : '') + '?\n\nSe elimina para siempre (también el archivo).')) return;
+      btn.disabled = true;
+      try {
+        var res = await fetch(API_FOTOS + '?id=' + encodeURIComponent(f.id), { method: 'DELETE', headers: { Authorization: 'Bearer ' + getClave() } });
+        if (res.status === 401) { $('logout').click(); return; }
+        if (!res.ok && res.status !== 404) throw new Error();
+        fotos = fotos.filter(function(x) { return x.id !== f.id; });
+        pintarFotos();
+      } catch (e) {
+        btn.disabled = false;
+        alert('No se pudo borrar. Revisa tu conexión e inténtalo de nuevo.');
+      }
+    }
+
+    document.querySelectorAll('.fchip').forEach(function(chip) {
+      chip.addEventListener('click', function() {
+        ffiltro = chip.getAttribute('data-ffiltro');
+        document.querySelectorAll('.fchip').forEach(function(c) { c.setAttribute('aria-pressed', String(c === chip)); });
+        pintarFotos();
+      });
+    });
+    $('fotos-refresh').addEventListener('click', function() { cargarFotos(false); });
+    $('logout-2').addEventListener('click', function() { mostrarVista('confirmaciones'); $('logout').click(); });
 
     // Si ya entró en esta pestaña, volver a cargar sin pedir la clave
     if (getClave()) entrar(getClave());
