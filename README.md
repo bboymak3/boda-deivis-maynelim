@@ -68,7 +68,7 @@ boda-deivis-maynelim/
 1. **Hero** — Tarjeta de invitación: florecitas azules, sello D|M, nombres, fecha y 4 botones circulares
 2. **Cuenta regresiva** — Días / Horas / Minutos / Segundos al 21-Dic-2026 5:00 PM
 3. **Bienvenida** — "Hay momentos en la vida que se quedan grabados para siempre…"
-4. **Detalles** — Ceremonia 5:00 PM en Restaurante La Finca + dress code FORMAL (vestimenta ni roja ni blanca)
+4. **Detalles** — Ceremonia 5:00 PM en Restaurante La Finca con video "Cómo llegar" + dress code FORMAL (vestimenta ni roja ni blanca)
 5. **Regalos** — USDT (Binance de Maynelim y de Deivis) como opción preferida, Pago Móvil y divisas en efectivo
 6. **Galería** — 7 fotos de los novios: 1 horizontal destacada + 6 verticales (`assets/fotos/galeria-*`)
 7. **RSVP** — Nombre completo, teléfono y asistencia; se envía por WhatsApp
@@ -85,6 +85,7 @@ Edita `index.html` y busca los siguientes placeholders:
 | `Km 77 Autopista Ciudad Bolívar - Puerto Ordaz` | Dirección y enlace "Ver ubicación" (Google Maps) |
 | `Cuenta: 0102-XXXX-XX-XXXXXXXX` | Datos bancarios para regalos |
 | `assets/musica/hasta-ese-dia.webm` / `.m4a` | Canción de fondo: Opus liviana + AAC de respaldo (ver `assets/musica/LEEME.md`) |
+| `assets/video/como-llegar.mp4` (+ `-poster.jpg`) | Video "Cómo llegar" en la tarjeta de Ceremonia (H.264 368×654, ~10 MB, carga solo al tocar play; la canción se pausa mientras suena) |
 | `assets/fotos/galeria-*.webp/.jpg` | Fotos de la galería (WebP + JPEG de respaldo, sin datos EXIF/GPS) |
 | `WEDDING_DATE` en `scripts/main.js` | Fecha/hora del evento (actual: 2026-12-21T17:00) |
 
