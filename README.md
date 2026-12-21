@@ -71,6 +71,7 @@ boda-deivis-maynelim/
 4. **Detalles** — Ceremonia 5:00 PM en Restaurante La Finca con video "Cómo llegar" + dress code FORMAL (vestimenta ni roja ni blanca)
 5. **Regalos** — USDT (Binance de Maynelim y de Deivis) como opción preferida, Pago Móvil y divisas en efectivo
 6. **Galería** — 7 fotos de los novios: 1 horizontal destacada + 6 verticales (`assets/fotos/galeria-*`)
+6b. **Fotos del evento** — los invitados suben fotos y videos; se publican al aprobarlos en `/admin`
 7. **RSVP** — Nombre completo, teléfono y asistencia; se envía por WhatsApp
 8. **Versículo** — Eclesiastés 4:12
 9. **Footer** — Monograma, nombres, fecha y agradecimiento
@@ -121,6 +122,27 @@ el guardado no está configurado o falla, la invitación funciona igual.
 
 Solo se guardan las confirmaciones hechas **después** de esta configuración.
 Consulta directa: `SELECT * FROM boda_dm_confirmaciones ORDER BY fecha DESC;`
+
+## Fotos del evento (subidas de los invitados)
+
+En la sección **"Fotos del evento"** (debajo de la galería) los invitados suben
+fotos y videos con su nombre y un mensaje opcionales. **Nada se publica hasta
+aprobarlo** en `/admin` → pestaña **Fotos del evento** (Publicar / Quitar de la
+galería / Descargar / Borrar).
+
+- Archivos en **R2**: bucket `boda-deivis-maynelim-fotos` (binding `FOTOS_R2`).
+- Registro en D1 `generico_db`, tabla `boda_dm_fotos` (`db/003_fotos.sql`, ya aplicada).
+- Fotos: el celular las achica a 2048 px antes de subir y, al hacerlo, **elimina los
+  datos ocultos (incluida la ubicación GPS)**; máximo 25 MB. Videos: hasta 300 MB,
+  subidos en trozos de 10 MB con reintentos; se genera una portada en el celular.
+- `scripts/fotos-evento.js` — sección pública, ventana de subida y visor.
+- `functions/api/fotos/subir.js` — iniciar / parte / miniatura / completar (cada
+  subida lleva un permiso firmado).
+- `functions/api/fotos/index.js` — lista pública (solo aprobadas).
+- `functions/api/fotos/archivo.js` — entrega desde R2 con rangos (para videos en
+  iPhone); las pendientes solo con enlace firmado del panel.
+- `functions/api/admin/fotos.js` — moderación (con la clave del panel).
+- `lib/boda-api.js` — utilidades compartidas (firmas, clave, límites).
 
 ## Deploy en Cloudflare Pages
 

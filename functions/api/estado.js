@@ -12,6 +12,7 @@ export async function onRequestGet({ env }) {
     baseDeDatos: Boolean(env.GENERICO_DB),
     tabla: false,
     clave: Boolean(env.ADMIN_PASSWORD),
+    fotos: Boolean(env.FOTOS_R2), // R2 para "Fotos del evento"
   };
 
   if (env.GENERICO_DB) {
