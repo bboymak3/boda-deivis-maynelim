@@ -858,3 +858,38 @@ html, body { overflow-x: clip; }
 @media (min-width: 769px) {
   .gallery-grid { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* ============================================================
+   DETALLES — video "Cómo llegar" dentro de la tarjeta de Ceremonia
+   ============================================================ */
+.details-video {
+  max-width: 280px;
+  margin: 0.4rem auto 1.4rem;
+}
+
+.details-video-title {
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+  margin-bottom: 0.6rem;
+}
+
+.details-video video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+  aspect-ratio: 368 / 654;
+  object-fit: cover;
+  border-radius: 14px;
+  background: var(--blue-900);
+  border: 1.5px solid var(--gold-light);
+  box-shadow: 0 10px 26px rgba(42, 64, 96, 0.22);
+}
+
+@media (min-width: 769px) {
+  .details-video { max-width: 300px; }
+}

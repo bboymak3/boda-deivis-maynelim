@@ -314,6 +314,7 @@
       var events = ['pointerdown', 'touchend', 'keydown'];
       function handler(e) {
         if (e.target.closest && e.target.closest('#music-player')) return; // los botones lo manejan
+        if (e.target.closest && e.target.closest('video')) return; // tocar un video no arranca la canción
         start();
       }
       return {
@@ -345,6 +346,24 @@
 
     audio.addEventListener('pause', function() { setPlaying(false); });
     audio.addEventListener('play', function() { setPlaying(true); });
+
+    // Videos de la página (p. ej. "Cómo llegar"): la canción se pausa mientras
+    // suena un video y vuelve al pausarlo o terminarlo, salvo que la persona
+    // la haya pausado ella misma. Los eventos de video no burbujean: captura.
+    var resumeAfterVideo = false;
+    document.addEventListener('play', function(e) {
+      if (e.target.tagName !== 'VIDEO') return;
+      waitForGesture.off();
+      if (!audio.paused) {
+        resumeAfterVideo = true;
+        pause();
+      }
+    }, true);
+    document.addEventListener('pause', function(e) {
+      if (e.target.tagName !== 'VIDEO' || !resumeAfterVideo) return;
+      resumeAfterVideo = false;
+      if (!userPaused && audio.paused) play(true).catch(function() {});
+    }, true);
 
     // Pausar al salir de la pestaña y reanudar al volver
     var pausedByHide = false;
